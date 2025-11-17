@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>VMS1 — Newsletter Autofill</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      :root{
+        --bg:#07194a;
+        --card:#0c2a6a;
+        --muted:#c9d7ff;
+        --accent:#2fb0ff;
+        --glass: rgba(255,255,255,0.06);
+      }
+      html,body{height:100%; margin:0; font-family:Inter, "Segoe UI", Roboto, Arial; color:var(--muted); background:linear-gradient(180deg,var(--bg),#042044); }
+      .container{padding:16px; width:360px; box-sizing:border-box;}
+      .header{display:flex; align-items:center; gap:12px;}
+      .logo{width:44px;height:44px;border-radius:8px;background:#fff; display:flex;align-items:center;justify-content:center;color:var(--bg);font-weight:800}
+      h1{font-size:16px;margin:0;color:#fff}
+      p.subtitle{margin:0;font-size:12px;color:#c7dbff88}
+      .card{background:var(--card); margin-top:12px;border-radius:12px;padding:12px; box-shadow: 0 6px 18px rgba(2,6,23,0.5);}
+      .row{display:flex;gap:8px;align-items:center}
+      .btn{background:linear-gradient(90deg,var(--accent),#6bd1ff); color:#042044;padding:8px 12px;border-radius:8px;border:none;font-weight:600;cursor:pointer;}
+      .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.08); color:var(--muted)}
+      .small{font-size:12px;padding:6px 8px;border-radius:8px}
+      label{font-size:12px;color:#cfe3ff88;margin-bottom:6px;display:block}
+      input[type="text"], input[type="date"], textarea, select { width:100%; padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.06); background:var(--glass); color:var(--muted); }
+      .muted{font-size:12px;color:#a8c3ff;}
+      .footer{font-size:11px;color:#9fbfff66;margin-top:10px;text-align:center}
+      .signature{font-size:11px;color:#e6f3ff77;margin-top:8px;text-align:center}
+      #log{height:110px; overflow:auto; background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent); padding:8px; border-radius:8px; border:1px solid rgba(255,255,255,0.03); font-size:12px; color:#cfe3ff;}
+      .counts{display:flex;gap:10px;margin-top:8px}
+      .countBadge{background:rgba(255,255,255,0.04);padding:6px 8px;border-radius:8px;font-weight:600}
+      .importRow{display:flex;gap:8px; align-items:center; margin-top:8px}
+      .small-muted{font-size:11px;color:#bfe0ff66}
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div class="logo">VMS1</div>
+        <div>
+          <h1>VMS1 — Newsletter Autofill</h1>
+          <p class="subtitle">Automatisation sûre — import sans affichage des listes</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <label>Importer la liste d'emails</label>
+        <div class="importRow">
+          <button id="importEmailsBtn" class="btn small">Importer Emails (.txt/.csv)</button>
+          <div id="emailsCount" class="countBadge">0 emails</div>
+          <input id="emailsFile" type="file" accept=".txt,.csv" style="display:none" />
+        </div>
+
+        <div style="height:8px"></div>
+
+        <label>Importer la liste de sites</label>
+        <div class="importRow">
+          <button id="importSitesBtn" class="btn small">Importer Sites (.txt/.csv)</button>
+          <div id="sitesCount" class="countBadge">0 sites</div>
+          <input id="sitesFile" type="file" accept=".txt,.csv" style="display:none" />
+        </div>
+
+        <div style="height:12px"></div>
+
+        <label>Contrôles</label>
+        <div class="row" style="margin-top:6px;">
+          <button id="start" class="btn">Démarrer</button>
+          <button id="pause" class="btn ghost">Pause</button>
+          <button id="stop" class="btn ghost">Arrêter</button>
+          <button id="clearLogs" class="btn ghost small">Effacer logs</button>
+        </div>
+
+        <div style="height:10px"></div>
+
+        <label class="muted">Options</label>
+        <div class="row" style="gap:10px;">
+          <label class="small-muted"><input id="autoSubmit" type="checkbox"> Auto-submit (domains autorisés)</label>
+          <label class="small-muted"><input id="autoSubmitAll" type="checkbox"> Auto-submit tout</label>
+        </div>
+
+        <div style="height:8px"></div>
+
+        <label>Allowed domains (one per line)</label>
+        <textarea id="allowed" placeholder="example.com" rows="2"></textarea>
+
+        <div style="height:8px"></div>
+
+        <label>Personal Data (for autofill)</label>
+        <input id="personalEmail" type="text" placeholder="Adresse email (ex: adil@vms1.com)">
+        <div style="height:6px"></div>
+        <input id="name" type="text" placeholder="Nom (ex: Adil Mouzoun)">
+        <div style="height:6px"></div>
+        <input id="phone" type="text" placeholder="Téléphone">
+        <div style="height:6px"></div>
+        <label class="small-muted">Date de naissance</label>
+        <input id="dob" type="date">
+
+        <div style="height:12px"></div>
+
+        <label>Delay between sites (ms)</label>
+        <input id="delay" type="text" value="3000">
+
+      </div>
+
+      <div class="card" style="margin-top:10px;">
+        <label>Log</label>
+        <div id="log"></div>
+      </div>
+
+      <div class="footer">
+        <div class="counts">
+          <div class="muted">Status:</div>
+          <div id="statusText" class="muted">Idle</div>
+        </div>
+        <div class="signature">Created by <strong>Adil Mouzoun</strong> — VMS1</div>
+      </div>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
